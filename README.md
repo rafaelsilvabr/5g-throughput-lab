@@ -105,13 +105,11 @@ src/throughput5g/model.py   MLP, inicializadores e otimizadores
 src/throughput5g/experiment.py  Treinamento, seleção e teste final
 src/throughput5g/cli.py     Comandos de execução
 tests/                     Causalidade, separação e cobertura dos fatores
-docs/                      Protocolo e orientações de entrega
-presentation/              Roteiro de vídeo de 28 minutos
+docs/                      Protocolo e validação técnica
 data/raw/                  ZIP original, fora do Git
 data/processed/            Janelas, manifesto e estatísticas, fora do Git
 results/runs/              Resultados e modelos, fora do Git
 ```
 
-Veja o [roteiro do vídeo](presentation/roteiro.md), o [plano de entrega](docs/delivery.md)
-e a [validação inicial](docs/validation.md). Consulte as [atribuições](THIRD_PARTY.md). Código autoral sob [MIT](LICENSE);
+Consulte a [validação inicial](docs/validation.md) e as [atribuições](THIRD_PARTY.md). Código autoral sob [MIT](LICENSE);
 o dataset segue os termos da fonte e não está incluído neste repositório.
