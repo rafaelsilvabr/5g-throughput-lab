@@ -1,0 +1,11 @@
+{
+  "condition": "lr_small",
+  "seed": 123,
+  "epochs": 60,
+  "best_epoch": 60,
+  "model_sha256": "caf393b3cb4e2eeacd9f154f7e20e3a468521929a31fd551e9f39b3010cc13ed",
+  "fit_seconds": 2.696031841999968,
+  "mae_mbps": 53.32379913330078,
+  "rmse_mbps": 77.42045754252392,
+  "r2": 0.4570293426513672
+}

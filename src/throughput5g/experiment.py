@@ -1,7 +1,9 @@
 """Busca usa validação; avaliação final é um comando separado e explícito."""
-import hashlib
+from datetime import datetime, timezone
+import importlib.metadata
 import json
 import math
+import os
 import platform
 from pathlib import Path
 import time
@@ -44,8 +46,14 @@ def run(prepared, config, output):
     train, val = np.load(prepared/"train.npz"), np.load(prepared/"validation.npz")
     mean, std = metadata["target_mean"], metadata["target_std"]
     write_json(output/"plan.json", plan)
-    write_json(output/"environment.json", {"python": platform.python_version(), "tensorflow": tf.__version__,
+    write_json(output/"environment.json", {"started_utc": datetime.now(timezone.utc).isoformat(),
+        "python": platform.python_version(), "tensorflow": tf.__version__,
         "platform": platform.platform(), "devices": [d.name for d in tf.config.list_physical_devices()],
+        "cpu": platform.processor(), "logical_cpus": os.cpu_count(),
+        "versions": {name: importlib.metadata.version(name) for name in
+                     ["tensorflow", "keras", "numpy", "pandas", "scikit-learn"]},
+        "runtime_environment": {name: os.environ.get(name) for name in
+                                ["TF_NUM_INTRAOP_THREADS", "TF_NUM_INTEROP_THREADS", "TF_ENABLE_ONEDNN_OPTS"]},
         "prepared_sha256": {p.name: sha256(p) for p in prepared.iterdir() if p.is_file()},
         "source_sha256": {p.name: sha256(p) for p in Path(__file__).parent.glob("*.py")}})
     tf.config.experimental.enable_op_determinism()
@@ -73,11 +81,16 @@ def run(prepared, config, output):
             model.save(folder/"model.keras")
             prediction = np.maximum(0, model(val["x"], training=False).numpy().reshape(-1)*std+mean)
             row = {"condition": item["id"], "seed": seed, "epochs": len(history.history["loss"]),
+                   "best_epoch": int(np.argmin(history.history["val_mae"]))+1,
+                   "model_sha256": sha256(folder/"model.keras"),
                    "fit_seconds": seconds, **metrics(val["y"], prediction)}
             records.append(row)
             write_json(folder/"condition.json", condition)
             write_json(folder/"validation.json", row)
             pd.DataFrame(history.history).to_csv(folder/"history.csv", index_label="epoch_zero_based")
+            pd.DataFrame({"actual_mbps": val["y"], "predicted_mbps": prediction,
+                          "persistence_mbps": val["persistence"]}).to_csv(folder/"validation_predictions.csv", index=False)
+            print(f"COMPLETED {item['id']} seed={seed}: validation MAE={row['mae_mbps']:.6f} Mbps", flush=True)
     frame = pd.DataFrame(records)
     frame.to_csv(output/"validation.csv", index=False)
     ranking = frame.groupby("condition").agg(mae_mean=("mae_mbps", "mean"), mae_std=("mae_mbps", "std"),
@@ -88,7 +101,8 @@ def run(prepared, config, output):
     write_json(output/"selection.json", {"condition": winner, "seed": plan["seeds"][0],
                "criterion": "minimum mean validation MAE across seeds; ties by condition id",
                "mean": mean, "std": std, "validation_persistence": metrics(val["y"], val["persistence"])})
-    write_json(output/"COMPLETE.json", {"conditions": len(ranking), "runs": len(records)})
+    write_json(output/"COMPLETE.json", {"conditions": len(ranking), "runs": len(records),
+               "completed_utc": datetime.now(timezone.utc).isoformat()})
 
 
 def evaluate(prepared, run_folder):

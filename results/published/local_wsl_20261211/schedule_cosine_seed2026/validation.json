@@ -1,0 +1,11 @@
+{
+  "condition": "schedule_cosine",
+  "seed": 2026,
+  "epochs": 29,
+  "best_epoch": 21,
+  "model_sha256": "5c228913b813d4ba6d063f72f35a1f7229174fde5a47905e8b7f63fc707f8aad",
+  "fit_seconds": 1.7629571280000391,
+  "mae_mbps": 53.436038970947266,
+  "rmse_mbps": 75.3765611882268,
+  "r2": 0.48531967401504517
+}

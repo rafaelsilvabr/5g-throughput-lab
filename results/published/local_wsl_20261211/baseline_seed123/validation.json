@@ -1,0 +1,11 @@
+{
+  "condition": "baseline",
+  "seed": 123,
+  "epochs": 30,
+  "best_epoch": 22,
+  "model_sha256": "9b29913420324356b05b04686ca9f8383d2dc3cc5c1a234e49ace496180f5435",
+  "fit_seconds": 1.7273334330000125,
+  "mae_mbps": 45.69200897216797,
+  "rmse_mbps": 68.61142995385318,
+  "r2": 0.5735600590705872
+}

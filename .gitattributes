@@ -2,3 +2,6 @@
 *.py text eol=lf
 *.md text eol=lf
 *.json text eol=lf
+
+# Preserve exact bytes of scientific artifacts for hash verification.
+results/published/** -text

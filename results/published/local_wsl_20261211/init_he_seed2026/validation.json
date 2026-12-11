@@ -1,0 +1,11 @@
+{
+  "condition": "init_he",
+  "seed": 2026,
+  "epochs": 37,
+  "best_epoch": 29,
+  "model_sha256": "fd0e2d27710aa16ac2b6d4a2e99429dd9ec6423a87a265cc40f3ef6eb469186d",
+  "fit_seconds": 1.963076731000001,
+  "mae_mbps": 54.283477783203125,
+  "rmse_mbps": 78.12885927967815,
+  "r2": 0.44704747200012207
+}

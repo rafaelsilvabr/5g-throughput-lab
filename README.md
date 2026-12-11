@@ -11,8 +11,7 @@ para outra tecnologia: não usamos informação futura para escolher as entradas
 
 [Repositório GitHub](https://github.com/rafaelsilvabr/5g-throughput-lab)
 
-**Estado:** implementação inicial e protocolo experimental. Os resultados da
-busca completa ainda não foram produzidos. Nenhuma combinação é declarada vencedora.
+**Resultados:** os 27 treinamentos foram executados no PC do autor, em CPU no Ubuntu/WSL2, em 11/12/2026. A condição com L2 de 0,0001 teve o menor MAE médio de validação (48,68 ± 4,16 Mbps). No teste, a MLP teve MAE de 31,90 Mbps e a persistência, 15,35 Mbps. A referência temporal simples foi melhor neste recorte. Consulte o [relatório e os artefatos auditados](results/published/local_wsl_20261211/REPORT.md).
 
 ## Comece aqui
 
@@ -28,7 +27,7 @@ throughput5g prepare
 throughput5g train --config configs/smoke.json --output results/runs/smoke-01
 ```
 
-Linux/macOS: substitua a ativação por `source .venv/bin/activate`.
+Linux/macOS: substitua a ativação por `source .venv/bin/activate`. No Windows, o [guia de WSL](docs/wsl.md) descreve o ambiente local validado.
 Também é possível usar `python -m throughput5g.cli` no lugar de `throughput5g`.
 O smoke verifica a execução com duas épocas; não serve para escolher a melhor configuração.
 
@@ -111,5 +110,5 @@ data/processed/            Janelas, manifesto e estatísticas, fora do Git
 results/runs/              Resultados e modelos, fora do Git
 ```
 
-Consulte a [validação inicial](docs/validation.md) e as [atribuições](THIRD_PARTY.md). Código autoral sob [MIT](LICENSE);
+Consulte a [validação e auditoria](docs/validation.md) e as [atribuições](THIRD_PARTY.md). Código autoral sob [MIT](LICENSE);
 o dataset segue os termos da fonte e não está incluído neste repositório.

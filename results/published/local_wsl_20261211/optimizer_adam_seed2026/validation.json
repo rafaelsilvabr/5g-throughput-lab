@@ -1,0 +1,11 @@
+{
+  "condition": "optimizer_adam",
+  "seed": 2026,
+  "epochs": 31,
+  "best_epoch": 23,
+  "model_sha256": "947855042e80d24c142bedc8663356a729825cab7f55c950ce861f77010cf4f9",
+  "fit_seconds": 2.154852278000021,
+  "mae_mbps": 53.65188217163086,
+  "rmse_mbps": 78.67761430157564,
+  "r2": 0.4392525553703308
+}

@@ -1,0 +1,11 @@
+{
+  "condition": "regularization_dropout",
+  "seed": 42,
+  "epochs": 40,
+  "best_epoch": 32,
+  "model_sha256": "9b81517a1d20f05c70e95d302e423d868c6befaec8a7303f519be72236f291e5",
+  "fit_seconds": 2.247612852999964,
+  "mae_mbps": 46.51314926147461,
+  "rmse_mbps": 68.79926856783254,
+  "r2": 0.5712219476699829
+}

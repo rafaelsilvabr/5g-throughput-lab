@@ -1,0 +1,11 @@
+{
+  "condition": "regularization_l2",
+  "seed": 2026,
+  "epochs": 29,
+  "best_epoch": 21,
+  "model_sha256": "889e478016962c2be2ff470720929c99609395c12ed501a7b9edd3a87ecaf158",
+  "fit_seconds": 1.9110683130001007,
+  "mae_mbps": 53.39839172363281,
+  "rmse_mbps": 75.75248165283102,
+  "r2": 0.4801732301712036
+}

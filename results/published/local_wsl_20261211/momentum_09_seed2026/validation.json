@@ -1,0 +1,11 @@
+{
+  "condition": "momentum_09",
+  "seed": 2026,
+  "epochs": 27,
+  "best_epoch": 19,
+  "model_sha256": "a2871a5d5b73f159dcf9fdf3649eb1656d26ba33822e245aaa4b76e2cc99d939",
+  "fit_seconds": 1.7505812409999635,
+  "mae_mbps": 49.77671813964844,
+  "rmse_mbps": 74.135529000313,
+  "r2": 0.502128005027771
+}

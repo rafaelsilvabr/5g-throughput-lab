@@ -1,0 +1,37 @@
+{
+  "started_utc": "2026-12-11T20:01:45.823970+00:00",
+  "python": "3.12.16",
+  "tensorflow": "2.20.0",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "devices": [
+    "/physical_device:CPU:0"
+  ],
+  "cpu": "",
+  "logical_cpus": 22,
+  "versions": {
+    "tensorflow": "2.20.0",
+    "keras": "3.11.3",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2"
+  },
+  "runtime_environment": {
+    "TF_NUM_INTRAOP_THREADS": "4",
+    "TF_NUM_INTEROP_THREADS": "1",
+    "TF_ENABLE_ONEDNN_OPTS": "0"
+  },
+  "prepared_sha256": {
+    "metadata.json": "1d16d76f88cf9f970b9ac296158d8e062729f6a9ae21b11a5db532574fb18aa4",
+    "test.npz": "c2533e9223f66c9d948859b4be0baa1ef5eaef37dc05483663e13dbfbd1d117d",
+    "train.npz": "533f6dedbfd2c0e32827b6ae73c234f7ade28a471521ef047afa9a3dc5600c12",
+    "validation.npz": "602e8c89cd8c6c051ac8f60e7b5ce772bb346c9e8b3bf52f68874b853e8fbfa3",
+    "windows.csv": "c4d7b922c9040e0789d417046a75e7bf2895a1944575c871cb84ffab19a38fcc"
+  },
+  "source_sha256": {
+    "cli.py": "57858a52c33d688217f82046b7c42ed8d3b5c801831e3d43217cb320000acf4a",
+    "data.py": "13bdf8e2b05e5199ad19c5edbc6af81a5fe3313d926f8b90350dacce8f6eeeb2",
+    "experiment.py": "468f2397bbb4864580ad721c3286041da3dae12b6296c8f1b0009a89a08be93b",
+    "model.py": "2aa1c438e42e869ba42fa2e0ab179ceace329f08603e551e4e9307f9b0d436ba",
+    "__init__.py": "6220daa651aaee3861466a8cc5839d4ac214ba0370a9222c2484e2726f6d92d2"
+  }
+}

@@ -10,3 +10,6 @@ data/processed/*
 results/runs/*
 !results/runs/.gitkeep
 *.log
+
+.tools/
+.venv-wsl/

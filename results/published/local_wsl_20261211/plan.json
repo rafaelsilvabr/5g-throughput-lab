@@ -1,0 +1,56 @@
+{
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "epochs": 60,
+  "batch_size": 128,
+  "patience": 8,
+  "baseline": {
+    "initializer": "glorot",
+    "learning_rate": 0.001,
+    "schedule": "constant",
+    "optimizer": "rmsprop",
+    "momentum": 0.0,
+    "dropout": 0.0,
+    "l2": 0.0
+  },
+  "conditions": [
+    {
+      "id": "baseline"
+    },
+    {
+      "id": "init_he",
+      "initializer": "he"
+    },
+    {
+      "id": "lr_small",
+      "learning_rate": 0.0001
+    },
+    {
+      "id": "schedule_exp",
+      "schedule": "exponential"
+    },
+    {
+      "id": "schedule_cosine",
+      "schedule": "cosine"
+    },
+    {
+      "id": "momentum_09",
+      "momentum": 0.9
+    },
+    {
+      "id": "optimizer_adam",
+      "optimizer": "adam"
+    },
+    {
+      "id": "regularization_dropout",
+      "dropout": 0.2
+    },
+    {
+      "id": "regularization_l2",
+      "l2": 0.0001
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "condition": "regularization_l2",
+  "seed": 42,
+  "criterion": "minimum mean validation MAE across seeds; ties by condition id",
+  "mean": 64.11629486083984,
+  "std": 79.9514389038086,
+  "validation_persistence": {
+    "mae_mbps": 37.62805938720703,
+    "rmse_mbps": 62.408599182749846,
+    "r2": 0.6471794843673706
+  }
+}

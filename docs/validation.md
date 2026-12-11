@@ -1,32 +1,47 @@
-# Validação inicial
+# Validação e execução científica
 
-- Seis testes do protocolo passaram em Python 3.12: causalidade das janelas,
-  isolamento de sessões, tratamento de lacunas, manutenção de fallbacks futuros,
-  métricas e cobertura dos fatores no plano experimental.
-- O ZIP público foi baixado e seu SHA-256 foi fixado no código.
-- A preparação real encontrou 21 sessões de download, separadas em 14/3/4.
-  Com histórico de dez medições consecutivas, download ativo e conexão atual 5G,
-  foram obtidas 904/228/329 janelas de treino/validação/teste.
-- A disponibilidade do TensorFlow foi verificada, mas a importação do Keras
-  no ambiente Windows existente falhou porque uma política de Controle de
-  Aplicativo bloqueou uma DLL do h5py. O teste fora do sandbox teve o mesmo
-  resultado. Não foi alterada a política do sistema.
+Em 11/12/2026, os **27 treinamentos reais** e a avaliação final foram executados
+no PC do autor, em Ubuntu no WSL2, somente CPU Intel Core Ultra 7 155H.
+O ambiente usa Python 3.12.16, TensorFlow 2.20.0 e Keras 3.11.3.
 
-O teste de integração `tests/test_training.py` verifica as nove condições,
-serialização, separação da avaliação e proteção contra sobrescrita. Usa dados
-artificiais e está incluído no CI Linux. Seus dados não são resultados do projeto.
-O resultado do CI deve ser consultado no GitHub; não confundir teste automatizado
-com a execução científica das 27 redes.
+## Testes e dados
 
-O treinamento real, o smoke real e a avaliação final ainda não foram executados.
-Para validar localmente somente o protocolo, sem importar Keras:
+Os sete testes passaram localmente antes dos treinamentos. Os seis testes de
+protocolo verificam causalidade das janelas, isolamento de sessões, tratamento
+de lacunas, manutenção de fallbacks futuros, métricas e cobertura dos fatores.
+O teste de integração verifica as nove condições, serialização e separação do
+teste, usando dados artificiais apenas como fixture de software.
 
-```powershell
-python -m pytest tests/test_protocol.py -q
-```
+Os treinamentos científicos usam os dados reais da UCC: 21 sessões de download,
+divididas em 14/3/4 sessões e 904/228/329 janelas de treino/validação/teste.
+O SHA-256 do ZIP original, o manifesto e as estatísticas estão arquivados com
+os [resultados publicados](../results/published/local_wsl_20261211/REPORT.md).
 
-Para verificar tudo em ambiente funcional:
+## Auditoria dos resultados
 
-```powershell
+`tools/audit_results.py` recalcula as métricas a partir das predições e verifica:
+
+- As 27 combinações distintas de condição e semente.
+- Métricas individuais, melhor época e hashes dos 27 modelos.
+- Seleção por MAE médio de validação e semente final pré-fixada em 42.
+- Hashes dos fontes e dos dados preparados.
+- Métricas finais da MLP e da persistência nos mesmos 329 exemplos.
+
+A auditoria passou. Seu recibo está em
+[`audit.json`](../results/published/local_wsl_20261211/audit.json).
+As versões completas estão em `requirements-lock-wsl.txt`. O arquivo
+`requirements-reproduce.txt` substitui apenas o caminho editável local por `-e .`.
+
+## Reprodução
+
+```bash
 python -m pytest -q
+python tools/audit_results.py results/runs/minha_execucao data/processed/main
 ```
+
+A auditoria exige uma busca completa de 27 execuções e avaliação final concluída.
+Consulte o [guia de WSL](wsl.md) para preparar o ambiente no Windows.
+
+A política de Controle de Aplicativo do Windows nativo bloqueou uma DLL do h5py
+no ambiente anteriormente disponível. A execução científica em WSL não alterou
+essa política. Os resultados reportados são locais, sem runner remoto de treinamento.

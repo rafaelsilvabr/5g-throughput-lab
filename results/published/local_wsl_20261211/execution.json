@@ -1,0 +1,7 @@
+{
+  "location": "user PC, Ubuntu WSL2, CPU only",
+  "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+  "completed_utc": "2026-12-11T20:03:02.767522+00:00",
+  "training_and_final_evaluation_seconds": 82.68679474599998,
+  "python_executable": "/home/rsilva/.local/share/5g-throughput-lab/venv/bin/python"
+}

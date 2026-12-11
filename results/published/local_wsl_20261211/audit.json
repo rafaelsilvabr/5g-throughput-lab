@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "scientific_runs": 27,
+  "checks": [
+    "27 distinct condition-seed pairs",
+    "validation metrics from predictions",
+    "mean-validation selection",
+    "pre-fixed final seed",
+    "model hashes",
+    "best epoch histories",
+    "prepared data hashes",
+    "source hashes",
+    "test metrics from predictions"
+  ],
+  "test_examples": 329
+}
