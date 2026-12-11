@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "5g-throughput-lab"
+version = "0.1.0"
+description = "Laboratório reprodutível de previsão de throughput em redes 5G"
+requires-python = ">=3.11,<3.13"
+dependencies = ["numpy==2.2.6", "pandas==2.3.3", "scikit-learn==1.7.2", "tensorflow==2.20.0", "keras==3.11.3", "matplotlib==3.10.7"]
+
+[project.optional-dependencies]
+dev = ["pytest==8.4.2"]
+
+[project.scripts]
+throughput5g = "throughput5g.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
