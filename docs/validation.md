@@ -1,47 +1,60 @@
-# Validação e execução científica
+# Validation and experiment provenance
 
-Em 11/12/2026, os **27 treinamentos reais** e a avaliação final foram executados
-no PC do autor, em Ubuntu no WSL2, somente CPU Intel Core Ultra 7 155H.
-O ambiente usa Python 3.12.16, TensorFlow 2.20.0 e Keras 3.11.3.
+On December 11, 2026, all **27 training runs** and the final evaluation completed
+locally on an Intel Core Ultra 7 155H CPU, using Ubuntu on WSL2. The environment
+used Python 3.12.16, TensorFlow 2.20.0, and Keras 3.11.3.
 
-## Testes e dados
+## Tests and data
 
-Os sete testes passaram localmente antes dos treinamentos. Os seis testes de
-protocolo verificam causalidade das janelas, isolamento de sessões, tratamento
-de lacunas, manutenção de fallbacks futuros, métricas e cobertura dos fatores.
-O teste de integração verifica as nove condições, serialização e separação do
-teste, usando dados artificiais apenas como fixture de software.
+Seven tests passed locally before the experiment. Six protocol tests check
+causal windows, session isolation, missing-second handling, retention of future
+fallbacks, metrics, and training-factor coverage. The integration test checks
+all nine conditions, serialization, and separation of final testing, using
+artificial data solely as a software fixture.
 
-Os treinamentos científicos usam os dados reais da UCC: 21 sessões de download,
-divididas em 14/3/4 sessões e 904/228/329 janelas de treino/validação/teste.
-O SHA-256 do ZIP original, o manifesto e as estatísticas estão arquivados com
-os [resultados publicados](../results/published/local_wsl_20261211/REPORT.md).
+The actual experiment uses real UCC measurements: 21 download sessions split
+into 14/3/4 sessions and 904/228/329 train/validation/test windows. The original
+ZIP hash, window manifest, and preprocessing statistics accompany the
+[published results](../results/published/local_wsl_20261211/REPORT.md).
 
-## Auditoria dos resultados
+## Result audit
 
-`tools/audit_results.py` recalcula as métricas a partir das predições e verifica:
+`tools/audit_results.py` recomputes metrics from saved predictions and checks:
 
-- As 27 combinações distintas de condição e semente.
-- Métricas individuais, melhor época e hashes dos 27 modelos.
-- Seleção por MAE médio de validação e semente final pré-fixada em 42.
-- Hashes dos fontes e dos dados preparados.
-- Métricas finais da MLP e da persistência nos mesmos 329 exemplos.
+- All 27 distinct condition–seed pairs.
+- Per-run metrics, best epochs, and hashes of all 27 model files.
+- Selection by mean validation MAE and final seed predefined as 42.
+- Source and prepared-data hashes.
+- Final MLP and persistence metrics on the same 329 examples.
 
-A auditoria passou. Seu recibo está em
+The original audit passed; its receipt is preserved in
 [`audit.json`](../results/published/local_wsl_20261211/audit.json).
-As versões completas estão em `requirements-lock-wsl.txt`. O arquivo
-`requirements-reproduce.txt` substitui apenas o caminho editável local por `-e .`.
+Complete installed versions are in `requirements-lock-wsl.txt`.
+`requirements-reproduce.txt` replaces only the machine-specific editable path
+with `-e .`.
 
-## Reprodução
+## Reproduce and audit a new run
 
 ```bash
 python -m pytest -q
-python tools/audit_results.py results/runs/minha_execucao data/processed/main
+python tools/audit_results.py results/runs/my_run data/processed/main
 ```
 
-A auditoria exige uma busca completa de 27 execuções e avaliação final concluída.
-Consulte o [guia de WSL](wsl.md) para preparar o ambiente no Windows.
+The auditor expects the full 27-run plan and a completed final evaluation.
+It also needs the local model weights and prepared arrays, which are excluded
+from Git. A published snapshot alone is not enough to rerun every audit check.
+Follow the [WSL guide](wsl.md) to configure the validated Windows environment.
 
-A política de Controle de Aplicativo do Windows nativo bloqueou uma DLL do h5py
-no ambiente anteriormente disponível. A execução científica em WSL não alterou
-essa política. Os resultados reportados são locais, sem runner remoto de treinamento.
+## Historical source hashes
+
+The published snapshot records the source used for the original experiment at
+commit [`ffb14b2`](https://github.com/rafaelsilvabr/5g-throughput-lab/tree/ffb14b2).
+Later English translations change source-file bytes even when training behavior
+is unchanged. The original `environment.json`, model hashes, metrics, histories,
+predictions, and audit receipt are retained without rewriting their provenance.
+
+Audit an original local run against that recorded source revision, using a
+separate checkout if needed. For a new run, the pipeline records the current
+source hashes automatically. Do not replace historical hashes with current
+ones to make an audit pass. The translated report, figure labels, and display
+labels are derived study materials, not a new training run.

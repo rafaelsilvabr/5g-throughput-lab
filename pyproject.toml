@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "5g-throughput-lab"
 version = "0.1.0"
-description = "Laboratório reprodutível de previsão de throughput em redes 5G"
+description = "A reproducible study lab for 5G throughput prediction"
 requires-python = ">=3.11,<3.13"
 dependencies = ["numpy==2.2.6", "pandas==2.3.3", "scikit-learn==1.7.2", "tensorflow==2.20.0", "keras==3.11.3", "matplotlib==3.10.7"]
 

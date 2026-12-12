@@ -1,114 +1,155 @@
-# Previsão de throughput em redes 5G
+# 5G Throughput Prediction Lab
 
-Como inicialização, learning rate, escalonamento, momentum, otimizadores e
-regularização afetam uma rede neural que prevê o throughput de download?
+A hands-on study resource for neural network training and mobile-network time
+series. Explore how initialization, learning rate, scheduling, momentum,
+optimizers, and regularization affect a small neural network on real measurements.
 
-Projeto de uma disciplina introdutória de redes neurais, com aplicação em
-redes móveis. A rede recebe as dez últimas medições e prevê o throughput da
-aplicação um segundo à frente. A previsão é emitida quando a última medição
-indica conexão 5G e download ativo. O alvo pode incluir uma queda posterior
-para outra tecnologia: não usamos informação futura para escolher as entradas.
+The model uses the last ten consecutive measurements to predict application
+download throughput one second ahead. A prediction is issued when the current
+measurement indicates 5G and an active download. Future technology fallbacks
+remain in the targets: future information is never used to select an input window.
 
-[Repositório GitHub](https://github.com/rafaelsilvabr/5g-throughput-lab)
+**Published findings:** 27 models were trained locally on CPU with Ubuntu/WSL2
+on December 11, 2026. L2 regularization of 0.0001 achieved the lowest mean
+validation MAE: **48.68 ± 4.16 Mbps**. On the held-out test set, the selected MLP
+had **31.90 Mbps MAE**, while persistence had **15.35 Mbps MAE**. The simple
+temporal baseline performed better in this dataset split. The L2 validation
+advantage over the neural baseline was only 0.60%; no statistical superiority
+is claimed. See the [audited experiment report](results/published/local_wsl_20261211/REPORT.md).
 
-**Resultados:** os 27 treinamentos foram executados no PC do autor, em CPU no Ubuntu/WSL2, em 11/12/2026. A condição com L2 de 0,0001 teve o menor MAE médio de validação (48,68 ± 4,16 Mbps). No teste, a MLP teve MAE de 31,90 Mbps e a persistência, 15,35 Mbps. A referência temporal simples foi melhor neste recorte. Consulte o [relatório e os artefatos auditados](results/published/local_wsl_20261211/REPORT.md).
+## How to study this project
 
-## Comece aqui
+Start with the [study guide](docs/study-guide.md), then follow the code from
+data preparation to final evaluation. You will learn to:
 
-Use Python 3.11 ou 3.12. GPU é opcional. No PowerShell, a partir desta pasta:
+- Construct causal time-series windows and split collection sessions before preprocessing.
+- Run controlled ablations with the same architecture and data partitions.
+- Distinguish the training objective, checkpoint criterion, and reported metrics.
+- Compare seed variability, prediction error, and measured training cost.
+- Select configurations on validation data and evaluate against persistence on held-out data.
+- Read an unfavorable neural-network result without overstating its implications.
+
+The [experimental protocol](docs/protocol.md) explains the methodological choices;
+the [validation guide](docs/validation.md) describes tests, provenance, and auditing.
+
+## Quick start
+
+Use Python **3.11 or 3.12**. A GPU is optional. Clone the repository and enter it:
+
+```bash
+git clone https://github.com/rafaelsilvabr/5g-throughput-lab.git
+cd 5g-throughput-lab
+```
+
+Create an environment in PowerShell:
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -e ".[dev]"
+```
+
+On Linux/macOS, use `python3.12 -m venv .venv` followed by
+`source .venv/bin/activate`. For the validated Windows setup, follow the
+[WSL guide](docs/wsl.md).
+
+Install the dependencies, run the software checks, and try a short training run:
+
+```bash
+python -m pip install -e '.[dev]'
 python -m pytest -q
 throughput5g download
 throughput5g prepare
 throughput5g train --config configs/smoke.json --output results/runs/smoke-01
 ```
 
-Linux/macOS: substitua a ativação por `source .venv/bin/activate`. No Windows, o [guia de WSL](docs/wsl.md) descreve o ambiente local validado.
-Também é possível usar `python -m throughput5g.cli` no lugar de `throughput5g`.
-O smoke verifica a execução com duas épocas; não serve para escolher a melhor configuração.
+You can use `python -m throughput5g.cli` instead of `throughput5g`.
+The two-epoch smoke run checks that the pipeline executes; it is not a model-selection experiment.
+Preparation and run directories must be empty or new as required by each command.
+If `data/processed/main` already exists, reuse it and skip `prepare`.
 
-Para os experimentos da disciplina:
+## Run the full experiment
 
-```powershell
+```bash
 throughput5g train --config configs/experiments.json --output results/runs/experiments-01
 ```
 
-Serão treinadas **9 condições × 3 sementes = 27 redes**. Examine
-`validation.csv`, `ranking.csv` e os históricos. Se criar uma combinação
-dos melhores ajustes, adicione-a a uma cópia do JSON e repita a comparação
-na validação antes de encerrar a seleção. Interações podem inverter os ganhos
-observados nas ablações. Não é uma busca exaustiva nem uma garantia de ótimo global.
+This trains **9 conditions × 3 seeds = 27 networks**. Inspect `validation.csv`,
+`ranking.csv`, and each run's history. To study an additional combination, copy
+the JSON plan, add the condition, and compare it on validation data in a new run
+directory before closing model selection. Interactions can reverse gains from
+individual ablations; this is not an exhaustive search or a global-optimum guarantee.
 
-Somente depois de encerrar as escolhas, execute a avaliação final:
+Once model-selection decisions are final, run the held-out evaluation:
 
-```powershell
+```bash
 throughput5g evaluate --run results/runs/experiments-01
 ```
 
-O comando avalia a condição com menor MAE médio de validação, usando a primeira
-semente previamente fixada no plano. Não escolhe a semente pelo teste. Compara
-o modelo com persistência: a próxima taxa será igual à última observação.
-O teste não é aberto pelo treinamento, e a avaliação recusa sobrescrever `test.json`.
+The command evaluates the condition with the lowest mean validation MAE, using
+the first seed fixed in the plan. It does not choose a seed using test performance.
+It compares the MLP with **persistence**, which predicts the next throughput as
+the most recent observed throughput. Training does not open the test set, and
+evaluation refuses to overwrite `test.json`. New experiments informed by the
+published test results should be treated as exploratory or use a new holdout.
 
-## Experimentos
+## Experiment conditions
 
-| Condição | Mudança em relação à referência |
+| Condition | Change from the neural baseline |
 |---|---|
-| `baseline` | Glorot, RMSprop sem momentum, LR 0,001 constante, sem regularização |
-| `init_he` | Inicialização He nas camadas ocultas |
-| `lr_small` | LR inicial 0,0001 |
-| `schedule_exp` | Decaimento exponencial até 10% da taxa inicial no orçamento máximo |
-| `schedule_cosine` | Decaimento cosseno até 10% da taxa inicial no orçamento máximo |
-| `momentum_09` | Momentum 0,9 no RMSprop |
-| `optimizer_adam` | Adam com momentos padrão |
-| `regularization_dropout` | Dropout 0,2 após cada camada oculta |
-| `regularization_l2` | Penalização L2 de 0,0001 nas camadas ocultas |
+| `baseline` | Glorot, RMSprop without momentum, constant LR 0.001, no regularization |
+| `init_he` | He initialization in the hidden layers |
+| `lr_small` | Initial LR 0.0001 |
+| `schedule_exp` | Exponential decay to 10% of the initial LR over the maximum update budget |
+| `schedule_cosine` | Cosine decay to 10% of the initial LR over the maximum update budget |
+| `momentum_09` | RMSprop momentum 0.9 |
+| `optimizer_adam` | Adam with default moments |
+| `regularization_dropout` | Dropout 0.2 after each hidden layer |
+| `regularization_l2` | L2 penalty 0.0001 on hidden-layer kernels |
 
-O momentum é do otimizador RMSprop; não se trata de Batch Normalization.
-A arquitetura é uma MLP de 64 e 32 neurônios ReLU, com uma saída linear.
-As entradas são padronizadas, o alvo é escalado com estatísticas do treino
-e as métricas são convertidas de volta para Mbps. Previsões negativas são
-truncadas em zero na comparação de validação e de teste.
+Momentum here belongs to RMSprop. The MLP has hidden layers of 64 and 32 ReLU
+units and a linear output. Inputs are standardized; the target is scaled using
+training statistics and predictions are converted back to Mbps. Negative
+predictions are clipped to zero for validation ranking and final test metrics.
+Learning curves show the unclipped MAE reported by `fit`, converted to Mbps.
 
-## Dados e validade
+## Data and scope
 
-Fonte: [UCC — Beyond Throughput, The Next Generation](https://github.com/uccmisl/5Gdataset),
-publicado por Raca et al. no ACM MMSys 2020. Usamos somente as sessões de
-download de arquivo do ZIP público, sem as simulações ns-3 e sem streaming.
-O download verifica um SHA-256 fixado; não extrai arquivos arbitrários do ZIP.
+Source: [UCC — Beyond Throughput, The Next Generation](https://github.com/uccmisl/5Gdataset),
+published by Raca et al. at ACM MMSys 2020. Only file-download sessions from the
+public ZIP are used, excluding streaming and ns-3 simulations. The downloader
+checks a pinned SHA-256 digest and does not extract arbitrary ZIP members.
 
-As entradas são throughput anterior, RSRP, RSRQ, SNR, CQI, velocidade,
-indicadores de 5G e download ativo. A fonte armazena throughput em kbps;
-o código converte para Mbps. Esses indicadores são os registrados pelo
-aplicativo: não assumimos que todos sejam medições nativas do enlace NR.
+Inputs are historical throughput, RSRP, RSRQ, SNR, CQI, speed, and indicators for
+5G and active downloading. Source throughput is in kbps and is converted to
+Mbps. Radio indicators are those recorded by the collection application; they
+are not all assumed to be native NR-link measurements.
 
-Sessões inteiras são separadas em aproximadamente 70%/15%/15%. Janelas não
-cruzam sessões, segundos ausentes ou fronteiras de partição. A divisão usa
-semente 42, independente das sementes de treinamento. Imputação e normalização
-são ajustadas apenas no treino. Consulte o [protocolo](docs/protocol.md).
+Whole sessions are assigned to approximately 70%/15%/15% train/validation/test
+partitions. Windows never cross sessions, missing seconds, or partition
+boundaries. Split seed 42 is independent of the training seeds. Imputation and
+standardization are fitted on training data only.
 
-Os dados vêm de uma operadora e de uma coleta histórica. Separar sessões não
-garante rotas ou dias independentes; o desempenho não representa toda rede 5G.
-Throughput observado da aplicação não equivale à capacidade máxima do canal.
+The dataset covers one operator and a historical collection. Session separation
+does not guarantee independent routes or days. Results do not represent every
+5G deployment, and application throughput is not maximum radio-channel capacity.
 
-## Estrutura
+## Repository map
 
 ```text
-configs/                   Planos da busca e execução rápida
-src/throughput5g/data.py    Download, limpeza, divisão e janelas
-src/throughput5g/model.py   MLP, inicializadores e otimizadores
-src/throughput5g/experiment.py  Treinamento, seleção e teste final
-src/throughput5g/cli.py     Comandos de execução
-tests/                     Causalidade, separação e cobertura dos fatores
-docs/                      Protocolo e validação técnica
-data/raw/                  ZIP original, fora do Git
-data/processed/            Janelas, manifesto e estatísticas, fora do Git
-results/runs/              Resultados e modelos, fora do Git
+configs/                      Full experiment and smoke-run plans
+src/throughput5g/data.py       Download, cleaning, session splits, and windows
+src/throughput5g/model.py      MLP, initializers, regularizers, and optimizers
+src/throughput5g/experiment.py  Training, selection, and final evaluation
+src/throughput5g/cli.py         Command-line entry point
+tests/                        Causality, partitioning, and training checks
+tools/                        Result auditing and report generation
+docs/                         Study guide, protocol, and reproduction guides
+data/raw/                     Original archive, excluded from Git
+data/processed/               Windows and preprocessing statistics, excluded from Git
+results/runs/                 Local results and models, excluded from Git
+results/published/            Audited metrics, histories, predictions, and figures
 ```
 
-Consulte a [validação e auditoria](docs/validation.md) e as [atribuições](THIRD_PARTY.md). Código autoral sob [MIT](LICENSE);
-o dataset segue os termos da fonte e não está incluído neste repositório.
+Original project code is available under the [MIT license](LICENSE).
+The dataset is not bundled and remains subject to its source terms.
+See [third-party attribution](THIRD_PARTY.md).

@@ -1,4 +1,4 @@
-"""Busca usa validação; avaliação final é um comando separado e explícito."""
+"""Search uses validation; final evaluation is a separate, explicit command."""
 from datetime import datetime, timezone
 import importlib.metadata
 import json
@@ -28,10 +28,10 @@ def metrics(y, prediction):
 def load_plan(path):
     plan = json.loads(Path(path).read_text(encoding="utf-8"))
     if len(set(plan["seeds"])) != len(plan["seeds"]):
-        raise ValueError("Sementes repetidas")
+        raise ValueError("Duplicate seeds")
     ids = [item["id"] for item in plan["conditions"]]
     if len(set(ids)) != len(ids) or any(not v.replace("_", "").isalnum() for v in ids):
-        raise ValueError("Identificadores inválidos ou repetidos")
+        raise ValueError("Invalid or duplicate condition identifiers")
     return plan
 
 
@@ -42,7 +42,7 @@ def run(prepared, config, output):
     output, prepared = Path(output), Path(prepared)
     output.mkdir(parents=True, exist_ok=False)
     metadata = json.loads((prepared/"metadata.json").read_text())
-    # Não abrir test.npz aqui.
+    # Do not open test.npz here.
     train, val = np.load(prepared/"train.npz"), np.load(prepared/"validation.npz")
     mean, std = metadata["target_mean"], metadata["target_std"]
     write_json(output/"plan.json", plan)
@@ -77,7 +77,7 @@ def run(prepared, config, output):
             history = model.fit(ds, validation_data=vs, epochs=plan["epochs"], callbacks=callbacks, verbose=2)
             seconds = time.perf_counter()-start
             if not np.isfinite(history.history["val_mae"]).all():
-                raise RuntimeError("Treinamento não finito: execução incompleta, sem seleção.")
+                raise RuntimeError("Non-finite training: the run is incomplete and no selection is made.")
             model.save(folder/"model.keras")
             prediction = np.maximum(0, model(val["x"], training=False).numpy().reshape(-1)*std+mean)
             row = {"condition": item["id"], "seed": seed, "epochs": len(history.history["loss"]),
@@ -97,7 +97,7 @@ def run(prepared, config, output):
                 rmse_mean=("rmse_mbps", "mean"), fit_seconds_mean=("fit_seconds", "mean")).sort_values(["mae_mean", "condition"])
     ranking.to_csv(output/"ranking.csv")
     winner = str(ranking.index[0])
-    # Semente final pré-fixada, sem escolher a mais favorável.
+    # Use the predefined final seed without choosing the most favorable one.
     write_json(output/"selection.json", {"condition": winner, "seed": plan["seeds"][0],
                "criterion": "minimum mean validation MAE across seeds; ties by condition id",
                "mean": mean, "std": std, "validation_persistence": metrics(val["y"], val["persistence"])})
@@ -109,13 +109,13 @@ def evaluate(prepared, run_folder):
     import tensorflow as tf
     folder, prepared = Path(run_folder), Path(prepared)
     if not (folder/"COMPLETE.json").exists():
-        raise ValueError("Busca incompleta")
+        raise ValueError("Experiment search is incomplete")
     if (folder/"test.json").exists():
-        raise FileExistsError("Teste final já registrado; não sobrescrever.")
+        raise FileExistsError("Final test already recorded; refusing to overwrite it.")
     env = json.loads((folder/"environment.json").read_text())
     for name, digest in env["prepared_sha256"].items():
         if sha256(prepared/name) != digest:
-            raise ValueError(f"Dados diferentes dos usados na seleção: {name}")
+            raise ValueError(f"Data differs from the files used for selection: {name}")
     selected = json.loads((folder/"selection.json").read_text())
     model = tf.keras.models.load_model(folder/f"{selected['condition']}_seed{selected['seed']}"/"model.keras", compile=False)
     test = np.load(prepared/"test.npz")

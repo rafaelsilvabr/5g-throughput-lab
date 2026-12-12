@@ -1,11 +1,11 @@
-# Executar localmente no WSL
+# Run locally with WSL
 
-O experimento publicado rodou em Ubuntu no WSL2, no PC do autor, com CPU.
-Python 3.11 ou 3.12 é necessário para as versões fixadas. O Python 3.14 do
-Ubuntu instalado neste PC não atende à faixa declarada pelo projeto.
+The published experiment ran locally on CPU using Ubuntu on WSL2. The pinned
+dependencies require Python 3.11 or 3.12; a default Python 3.14 installation is
+outside the project's supported range.
 
-Após instalar o [uv pela fonte oficial](https://docs.astral.sh/uv/getting-started/installation/),
-abra o Ubuntu e entre no diretório do projeto. Crie um ambiente Linux separado:
+After installing [uv from its official source](https://docs.astral.sh/uv/getting-started/installation/),
+open Ubuntu and enter the cloned repository. Create a separate Linux environment:
 
 ```bash
 uv venv --python 3.12 "$HOME/.local/share/5g-throughput-lab/venv"
@@ -13,14 +13,14 @@ source "$HOME/.local/share/5g-throughput-lab/venv/bin/activate"
 uv pip install -e '.[dev]'
 ```
 
-Para usar as mesmas versões transitivas do experimento, instale a lista
-reproduzível a partir da raiz do repositório:
+To use the published experiment's transitive dependency versions, install the
+reproduction requirements from the repository root:
 
 ```bash
 uv pip install -r results/published/local_wsl_20261211/requirements-reproduce.txt
 ```
 
-Configure o mesmo perfil de CPU antes de importar TensorFlow:
+Set the same CPU profile before importing TensorFlow:
 
 ```bash
 export TF_NUM_INTRAOP_THREADS=4
@@ -31,18 +31,17 @@ export CUDA_VISIBLE_DEVICES=-1
 python -m pytest -q
 throughput5g download
 throughput5g prepare
-throughput5g train --config configs/experiments.json --output results/runs/minha_execucao
-throughput5g evaluate --run results/runs/minha_execucao
-python tools/audit_results.py results/runs/minha_execucao data/processed/main
-python tools/publish_results.py results/runs/minha_execucao data/processed/main results/published/minha_execucao
+throughput5g train --config configs/experiments.json --output results/runs/my_run
+throughput5g evaluate --run results/runs/my_run
+python tools/audit_results.py results/runs/my_run data/processed/main
+python tools/publish_results.py results/runs/my_run data/processed/main results/published/my_run
 ```
 
-Se os dados já estiverem preparados, mantenha a partição existente e omita
-`prepare`. Para uma preparação nova, use `--output` em um diretório vazio e
-informe esse mesmo caminho com `--data` nos comandos de treinamento e avaliação.
-Diretórios de execução e publicação precisam ser novos. A avaliação recusa
-sobrescrever o teste final.
+If data has already been prepared, retain the existing partition and skip
+`prepare`. For a new preparation, set `--output` to an empty directory and pass
+that path through `--data` when training and evaluating. Run and publication
+directories must be new. Evaluation refuses to overwrite an existing final test.
 
-Modelos, dados brutos e ambientes permanecem fora do Git. As diferenças de CPU,
-versões e bibliotecas podem alterar resultados numéricos e tempos. As sementes
-e o determinismo reduzem a variação sem prometer igualdade entre plataformas.
+Models, raw data, and environments remain outside Git. CPU, library, and version
+differences can change numerical results and timings. Seeds and deterministic
+operations reduce variation without guaranteeing equality across platforms.

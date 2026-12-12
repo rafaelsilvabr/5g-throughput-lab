@@ -1,82 +1,85 @@
-# Protocolo experimental
+# Experimental protocol
 
-## Pergunta, alvo e hipóteses
+## Question, target, and hypotheses
 
-Prever o throughput da aplicação um segundo à frente durante sessões de
-download, usando somente observações disponíveis até o instante atual.
-Hipóteses: He pode melhorar a otimização com ReLU; escalonamento pode estabilizar
-o ajuste; regularização pode reduzir sobreajuste. Todas dependem de evidência.
-Primeiro verificar se a MLP supera persistência. Uma rede que não a supera
-também gera uma conclusão válida para a disciplina.
+Predict application throughput one second ahead during file-download sessions,
+using only observations available up to the current instant. Study whether He
+initialization improves optimization with ReLU, whether learning-rate scheduling
+stabilizes fitting, and whether regularization reduces overfitting. Each claim
+requires measured evidence. First check whether the MLP outperforms persistence;
+a failure to beat a simple baseline is also an informative experimental result.
 
-## Preparação e separação
+## Preparation and partitioning
 
-1. Conferir o SHA-256 do ZIP original.
-2. Ler CSVs em `Download`, mantendo a sessão como identificador de grupo.
-3. Ordenar por timestamp e manter o último registro de segundos duplicados.
-4. Converter placeholders para ausentes; descartar throughput negativo e CQI
-   fora de 0–15; marcar RSRP inferior a −150 dBm como ausente.
-5. Separar sessões completas com semente fixa, antes de criar as janelas.
-6. Exigir dez observações históricas consecutivas e alvo no segundo seguinte.
-7. Emitir previsões quando a última entrada indicar 5G e estado D. O modo e o
-   estado do alvo não são critérios de inclusão. Assim, não eliminamos fallbacks futuros.
-8. Ajustar medianas e padronização por posição da janela apenas no treino.
-   Uma coluna inteira ausente usa o tratamento de coluna vazia do SimpleImputer
-   (`keep_empty_features=True`). Não interpolar usando o futuro.
+1. Verify the SHA-256 digest of the original ZIP.
+2. Read CSV files under `Download`, retaining the session as the grouping identifier.
+3. Sort timestamps and keep the last recorded observation for duplicate seconds.
+4. Convert placeholders to missing values; mark negative throughput, CQI outside
+   0–15, and RSRP below −150 dBm as missing.
+5. Split whole sessions with a fixed seed before creating windows.
+6. Require ten consecutive historical observations and a target in the next second.
+7. Issue predictions when the last input indicates 5G and state D. The target's
+   network mode and state are not inclusion criteria, so future fallbacks remain.
+8. Fit median imputation and standardization for each window position on training
+   data only. Entirely missing columns use SimpleImputer's empty-feature handling
+   (`keep_empty_features=True`). Never interpolate using future information.
 
-`metadata.json` registra a origem, os grupos, as contagens e o pré-processamento.
-`windows.csv` permite localizar cada previsão na sessão e nos instantes originais.
-A semente da divisão não varia entre condições nem entre repetições.
+`metadata.json` records the source, groups, counts, and preprocessing statistics.
+`windows.csv` locates each prediction in its original session and timestamps.
+The split seed remains the same across conditions and training repetitions.
 
-## Treinamento e seleção
+## Training and selection
 
-Mesmas partições, arquitetura, lote e limite de épocas para todas as condições.
-O plano completo usa até 60 épocas e paciência 8. Early stopping restaura o
-menor MAE de validação, sem incluir a penalização L2 nessa métrica. MSE é a
-função de ajuste; a regularização entra adicionalmente no objetivo do modelo.
-Glorot/He variam apenas nas camadas ocultas; a saída mantém Glorot.
+All conditions use the same partitions, architecture, batch size, and maximum
+epoch budget. The full plan uses up to 60 epochs and patience 8. Early stopping
+restores the checkpoint with the lowest validation MAE, excluding the L2 penalty
+from that metric. MSE is the fitting loss; regularization contributes an
+additional term to the training objective. Glorot/He initialization varies only
+in hidden layers; the output layer retains Glorot.
 
-Escalonadores são atualizados por minibatch. O orçamento máximo define sua
-duração; early stopping pode encerrar antes do fim do decaimento. No Adam,
-o parâmetro momentum do RMSprop não se aplica; seus momentos ficam nos padrões
-da biblioteca, de acordo com a configuração registrada.
+Schedules advance after each minibatch. The maximum update budget defines their
+duration; early stopping can end training before decay finishes. RMSprop's
+momentum parameter does not apply to Adam, whose moments retain the library
+defaults specified by the recorded configuration.
 
-Métrica principal: MAE em Mbps, média sobre as sementes 42, 123 e 2026.
-Métricas auxiliares: RMSE, R², dispersão entre sementes e tempo de `fit`
-(inclui validação e tracing; exclui preparação, construção e exportação).
-Uma única execução tem dispersão indefinida, não zero.
+The primary selection metric is MAE in Mbps, averaged over seeds 42, 123, and
+2026. Auxiliary measures are RMSE, R², sample standard deviation across seeds,
+and `fit` time, including validation and tracing but excluding preparation,
+model construction, and export. A single run has undefined seed dispersion,
+not zero dispersion.
 
-Comparações são ablações a partir de uma referência comum. Não interpretar
-efeitos isolados como independentes nem somar melhorias automaticamente.
-Uma combinação posterior deve ser medida novamente na validação. Para isso,
-copiar o plano, acrescentar a condição e executar em um diretório novo. O
-pipeline recusa reutilizar diretórios de execução para evitar mistura de dados.
+Comparisons are ablations from a shared baseline. Do not assume isolated effects
+are independent or add improvements automatically. Measure any later combination
+again on validation data: copy the plan, add the condition, and use a new run
+directory. The pipeline refuses to reuse run directories to prevent mixing results.
 
-## Teste final
+## Final test
 
-O treinamento lê apenas treino e validação; registra hashes dos dados preparados
-para verificar que a avaliação usa os mesmos arquivos. O comando `evaluate`
-abre o teste somente após a seleção estar concluída. Usa o modelo da primeira
-semente do plano, sem selecionar uma realização favorável. Isso fornece um
-resultado final de uma realização, não média e incerteza de teste sobre sementes.
+Training reads only train and validation arrays and records prepared-data hashes
+to check that evaluation uses the same files. `evaluate` opens the test set only
+after selection is complete. It uses the model from the first predefined seed
+in the plan, without selecting a favorable realization. The final result is
+from one realization, not a test mean or confidence interval across seeds.
 
-Compare MAE/RMSE/R² da MLP e da persistência nos mesmos exemplos. Preserve
-`test.json`, predições, modelo, fontes e ambiente. Não adaptar hiperparâmetros
-com base no teste. Um estudo posterior que o reutilize deve ser identificado
-como exploratório. Não executar avaliação de teste no smoke.
+Compare the MLP and persistence using MAE/RMSE/R² on the same examples. Preserve
+`test.json`, predictions, models, sources, and environment information. Do not
+adapt hyperparameters to test results. Subsequent studies that reuse an inspected
+test set must be identified as exploratory. Do not run final test evaluation on
+the smoke run.
 
-## Limitações e extensões
+## Limitations and further study
 
-Uma rede, operadora, aparelho e contexto histórico restringem a validade externa.
-Sessões distintas podem compartilhar dia e rota. Os períodos consecutivos são
-correlacionados; três sementes medem variabilidade do treino, não independência
-das observações. Métricas agregadas podem esconder erros em quedas bruscas.
+One network, operator, handset, and historical context limit external validity.
+Different sessions can share a day or route. Consecutive windows are correlated;
+three seeds measure training variability rather than observation independence.
+Aggregate metrics can hide errors during sharp throughput drops.
 
-Extensões: divisão por dia/rota, erro por sessão e tecnologia futura, comparação
-com regressão linear/Ridge, múltiplos horizontes e rede recorrente. Essas
-extensões não são necessárias para cobrir os seis fatores da disciplina.
+Further studies can split by day or route, examine error by session and future
+technology, compare linear/Ridge regression, predict multiple horizons, or test
+a recurrent network. Define a fresh evaluation protocol before using these
+extensions to draw confirmatory conclusions.
 
-## Referências
+## References
 
 - Raca, D.; Leahy, D.; Sreenan, C. J.; Quinlan, J. J. (2020).
   *Beyond Throughput, The Next Generation: A 5G Dataset with Channel and Context Metrics*.

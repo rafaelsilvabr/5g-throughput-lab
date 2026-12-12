@@ -1,4 +1,4 @@
-"""MLP comum às condições; inicialização, regularização e otimizador variam."""
+"""Shared MLP architecture with configurable initialization, regularization, and optimizer."""
 import tensorflow as tf
 from tensorflow import keras
 
@@ -21,12 +21,12 @@ def build(input_dim, condition, seed, steps):
     elif condition["schedule"] == "exponential":
         lr = keras.optimizers.schedules.ExponentialDecay(lr, steps, decay_rate=.1)
     elif condition["schedule"] != "constant":
-        raise ValueError("Escalonador desconhecido")
+        raise ValueError("Unknown learning-rate schedule")
     if condition["optimizer"] == "rmsprop":
         optimizer = keras.optimizers.RMSprop(learning_rate=lr, momentum=condition["momentum"])
     elif condition["optimizer"] == "adam":
         optimizer = keras.optimizers.Adam(learning_rate=lr)
     else:
-        raise ValueError("Otimizador desconhecido")
+        raise ValueError("Unknown optimizer")
     model.compile(optimizer=optimizer, loss="mse", metrics=["mae"])
     return model

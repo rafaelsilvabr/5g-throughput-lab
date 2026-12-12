@@ -43,7 +43,7 @@ def test_future_fallback_not_excluded():
     assert len(windows(frame, 3)[1]) == 1
 
 
-def test_plan_covers_assignment():
+def test_plan_covers_training_factors():
     plan = load_plan("configs/experiments.json")
     conditions = [dict(plan["baseline"], **{k:v for k,v in c.items() if k != "id"}) for c in plan["conditions"]]
     for key in ["initializer", "learning_rate", "schedule", "momentum", "optimizer"]:

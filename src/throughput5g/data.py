@@ -1,7 +1,7 @@
-"""Download verificado, janelas causais e separação por sessão de coleta.
+"""Verified download, causal windows, and splits by collection session.
 
-Nenhuma janela atravessa uma sessão ou um intervalo ausente. O alvo é a
-medição um segundo após a última entrada, em Mbps (a fonte usa kbps).
+No window crosses a session boundary or a missing interval. The target is the
+measurement one second after the last input, in Mbps (the source uses kbps).
 """
 from __future__ import annotations
 
@@ -33,17 +33,17 @@ def download(destination):
         with urllib.request.urlopen(URL, timeout=120) as response:
             content = response.read()
         if hashlib.sha256(content).hexdigest() != SHA256:
-            raise ValueError("SHA-256 diferente da fonte auditada; não usar estes dados.")
+            raise ValueError("SHA-256 differs from the audited source; do not use these data.")
         path.write_bytes(content)
     if sha256(path) != SHA256:
-        raise ValueError("Arquivo local não corresponde ao dataset auditado.")
+        raise ValueError("The local archive does not match the audited dataset.")
     return path
 
 
 def load_sessions(archive):
-    """Usar downloads de arquivo; streaming tem demanda determinada pela aplicação."""
+    """Use file downloads; streaming demand is determined by the application."""
     if sha256(archive) != SHA256:
-        raise ValueError("Dataset não verificado.")
+        raise ValueError("Dataset verification failed.")
     sessions = {}
     with zipfile.ZipFile(archive) as bundle:
         for name in sorted(bundle.namelist()):
@@ -51,7 +51,7 @@ def load_sessions(archive):
                 continue
             frame = pd.read_csv(io.BytesIO(bundle.read(name)), na_values=["-", ""])
             frame["timestamp"] = pd.to_datetime(frame.Timestamp, format="%Y.%m.%d_%H.%M.%S", errors="raise")
-            # Duplicatas no mesmo segundo: manter a última observação registrada.
+            # For duplicate seconds, keep the last recorded observation.
             frame = frame.sort_values("timestamp", kind="stable").drop_duplicates("timestamp", keep="last")
             for column in FEATURES[:6]:
                 frame[column] = pd.to_numeric(frame[column], errors="coerce")
@@ -63,14 +63,14 @@ def load_sessions(archive):
             frame["is_downloading"] = frame.State.eq("D").astype(float)
             sessions[name] = frame.reset_index(drop=True)
     if len(sessions) < 6:
-        raise ValueError("São necessárias ao menos seis sessões de download.")
+        raise ValueError("At least six download sessions are required.")
     return sessions
 
 
 def split_sessions(names, seed=42):
     names = np.array(sorted(names))
     if len(names) < 6:
-        raise ValueError("Poucas sessões para três partições independentes.")
+        raise ValueError("Too few sessions for three disjoint partitions.")
     np.random.default_rng(seed).shuffle(names)
     n_train, n_val = int(len(names) * .70), max(1, int(len(names) * .15))
     return {"train": names[:n_train].tolist(), "validation": names[n_train:n_train+n_val].tolist(),
@@ -79,12 +79,12 @@ def split_sessions(names, seed=42):
 
 def windows(frame, history=10):
     if history < 1:
-        raise ValueError("history deve ser positivo")
+        raise ValueError("history must be positive")
     x, y, rows = [], [], []
     for target in range(history, len(frame)):
         chunk = frame.iloc[target-history:target+1]
-        # Predição emitida quando a conexão ATUAL é 5G e o download está ativo.
-        # Não consultar o modo de rede futuro: fallbacks permanecem nos alvos.
+        # Issue a prediction when the CURRENT connection is 5G and downloading is active.
+        # Do not inspect the future network mode: fallbacks remain in the targets.
         current = chunk.iloc[-2]
         if current.is_5g != 1 or current.is_downloading != 1:
             continue
@@ -102,7 +102,7 @@ def windows(frame, history=10):
 def prepare(archive, output, history=10, seed=42):
     output = Path(output)
     if output.exists() and any(output.iterdir()):
-        raise FileExistsError("Use um diretório de preparação vazio.")
+        raise FileExistsError("Use an empty preparation directory.")
     sessions = load_sessions(archive)
     splits = split_sessions(sessions, seed)
     arrays, manifest = {}, []
@@ -114,8 +114,8 @@ def prepare(archive, output, history=10, seed=42):
             manifest.extend(dict(session=name, split=split, **row) for row in rows)
         arrays[split] = (np.concatenate(xs), np.concatenate(ys))
         if not len(arrays[split][1]):
-            raise ValueError(f"Partição {split} sem janelas válidas.")
-    # Todos os parâmetros de pré-processamento usam apenas o treino.
+            raise ValueError(f"Partition {split} has no valid windows.")
+    # Fit all preprocessing parameters using training data only.
     imputer = SimpleImputer(strategy="median", keep_empty_features=True)
     scaler = StandardScaler()
     x_train, y_train = arrays["train"]

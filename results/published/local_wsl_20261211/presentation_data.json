@@ -1,6 +1,6 @@
 {
   "winner": "regularization_l2",
-  "winner_label": "L2 0,0001",
+  "winner_label": "L2 0.0001",
   "condition": {
     "initializer": "glorot",
     "learning_rate": 0.001,
@@ -1671,14 +1671,14 @@
     "python_executable": "/home/rsilva/.local/share/5g-throughput-lab/venv/bin/python"
   },
   "labels": {
-    "baseline": "Referência",
+    "baseline": "Baseline",
     "init_he": "He",
-    "lr_small": "LR 0,0001",
-    "schedule_exp": "Exponencial",
-    "schedule_cosine": "Cosseno",
-    "momentum_09": "Momentum 0,9",
+    "lr_small": "LR 0.0001",
+    "schedule_exp": "Exponential",
+    "schedule_cosine": "Cosine",
+    "momentum_09": "Momentum 0.9",
     "optimizer_adam": "Adam",
-    "regularization_dropout": "Dropout 0,2",
-    "regularization_l2": "L2 0,0001"
+    "regularization_dropout": "Dropout 0.2",
+    "regularization_l2": "L2 0.0001"
   }
 }

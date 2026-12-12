@@ -1,4 +1,4 @@
-"""Integração com dados artificiais, usados somente para verificar o pipeline."""
+"""Integration checks with artificial data used only to verify the software pipeline."""
 import json
 
 import numpy as np
